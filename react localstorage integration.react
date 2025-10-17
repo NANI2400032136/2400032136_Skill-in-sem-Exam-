@@ -1,0 +1,71 @@
+import React, { useState, useEffect } from 'react';
+
+// Key for localStorage
+const THEME_KEY = 'studentThemePreference';
+
+// --- Helper function to get the initial theme from localStorage ---
+const getInitialTheme = () => {
+  // 1. Try to get the saved theme from localStorage
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  
+  // 2. Return the saved theme if it exists and is valid ('light' or 'dark')
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    return savedTheme;
+  }
+  
+  // 3. Fallback: Default to 'light' if nothing is saved
+  return 'light';
+};
+
+const ThemeSwitcher = () => {
+  // Initialize state using the helper function
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  // --- useEffect to handle theme persistence and application ---
+  useEffect(() => {
+    // 1. Save the current theme to localStorage whenever the 'theme' state changes
+    localStorage.setItem(THEME_KEY, theme);
+    
+    // 2. Apply the theme class to the document body 
+    // This is where the visual change happens, linked to CSS classes.
+    document.body.className = theme;
+    
+    // Cleanup function (optional, but good practice): 
+    // if the component were to unmount, we could reset the body class
+    // return () => { 
+    //   document.body.className = ''; 
+    // };
+    
+  }, [theme]); // Dependency array: runs only when 'theme' changes
+
+  // --- Function to toggle the theme ---
+  const toggleTheme = () => {
+    setTheme(currentTheme => (currentTheme === 'light' ? 'dark' : 'light'));
+  };
+
+  return (
+    <div style={{ padding: '20px', border: '1px solid #ccc', borderRadius: '8px' }}>
+      <h1>Student Theme Preference</h1>
+      <p>Current Theme: *{theme.toUpperCase()}*</p>
+      
+      <button 
+        onClick={toggleTheme}
+        style={{ 
+          padding: '10px 15px', 
+          fontSize: '16px', 
+          cursor: 'pointer',
+          backgroundColor: theme === 'light' ? '#333' : '#f0f0f0',
+          color: theme === 'light' ? 'white' : 'black',
+          border: 'none',
+          borderRadius: '5px'
+        }}
+      >
+        Switch to {theme === 'light' ? 'Dark' : 'Light'} Mode 🌙
+      </button>
+      
+      <p>Try switching the theme, then *reload the page*. The preference will be saved!</p>
+    </div>
+  );
+};
+
+export default ThemeSwitcher;
